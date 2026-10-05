@@ -1439,20 +1439,29 @@ def cmd_agent_ingest(args) -> int:
     from . import harness, codex
     s = _open(args)
     engine = args.engine
-    note = None
-    builtin_model = args.model
-    # auto: prefer the real Codex agent when a model + runtime are available;
-    # otherwise use the offline heuristic (do NOT silently run the LLM planner).
+    # ``auto`` is the production route.  It must not silently replace the
+    # Codex planner with the builtin parser when credentials, a model, or the
+    # runner are unavailable: that produces an artifact with a different
+    # quality contract and can contaminate a real loop.  The offline parser is
+    # retained only behind an explicit ``--engine builtin`` choice for local
+    # format diagnostics.
     if engine == "auto":
-        if args.model and not args.dry_run and codex.sdk_available():
-            engine = "codex"
-        else:
-            engine = "builtin"
-            if args.model and not codex.sdk_available():
-                note = ("LoopAI Codex runner not available — used the offline heuristic. "
-                        "Run `loopai-obtainercli dm --lake .datamixer/lake.yaml codex-check`; install with "
-                        "`corepack yarn install` in codex-runner.")
-                builtin_model = None
+        if not args.model:
+            s.close()
+            return _fail(
+                args,
+                "agent-ingest --engine auto requires an explicit --model; "
+                "use --engine builtin only for non-production format diagnostics",
+            )
+        if not codex.sdk_available():
+            s.close()
+            return _fail(
+                args,
+                "Codex runner is unavailable for agent-ingest --engine auto; "
+                "run codex-check and repair the configured runner, or choose "
+                "--engine builtin explicitly for non-production diagnostics",
+            )
+        engine = "codex"
     try:
         if engine == "codex":
             if args.dry_run:
@@ -1464,12 +1473,10 @@ def cmd_agent_ingest(args) -> int:
                 quality_level=args.quality_level, timeout=args.timeout)
         else:
             rep = harness.agent_ingest(
-                s, args.path, filename=args.filename, model=builtin_model,
+                s, args.path, filename=args.filename, model=args.model,
                 dataset=args.dataset, max_iters=args.max_iters,
                 dry_run=args.dry_run, quality_level=args.quality_level)
             rep.setdefault("engine", "builtin")
-            if note:
-                rep["note"] = note
     except (KeyError, ValueError, FileNotFoundError, codex.CodexError) as e:
         s.close()
         return _fail(args, str(e))
