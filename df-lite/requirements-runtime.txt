@@ -1,0 +1,22 @@
+# Compatible Text2SQL/SFT stack for Python 3.12 and existing torch 2.8 wheels.
+numpy==1.26.4
+pyarrow==20.0.0
+datasets==3.6.0
+transformers==4.57.1
+huggingface-hub==0.36.0
+accelerate==1.11.0
+peft==0.18.1
+trl==0.24.0
+torchdata==0.11.0
+gradio==5.50.0
+PyYAML==6.0.2
+sentence-transformers>=3,<6
+deepspeed==0.17.6
+# Keep inherited GPU/media helpers compatible with DataFlow's numpy<2.
+cupy-cuda12x==13.6.0
+opencv-python==4.11.0.86
+opencv-python-headless==4.11.0.86
+prometheus-fastapi-instrumentator==7.1.0
+kubernetes==34.1.0
+trafilatura==2.0.0
+htmldate==1.9.4

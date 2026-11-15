@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+runtime_dir="$project_dir/.runtime"
+export TMPDIR="$runtime_dir/tmp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
+export PIP_CACHE_DIR="$runtime_dir/cache/pip"
+export XDG_CACHE_HOME="$runtime_dir/cache"
+export HF_HOME="$runtime_dir/cache/huggingface"
+export HF_HUB_CACHE="$HF_HOME/hub"
+export HUGGINGFACE_HUB_CACHE="$HF_HUB_CACHE"
+export HF_DATASETS_CACHE="$HF_HOME/datasets"
+unset TRANSFORMERS_CACHE
+export TORCH_HOME="$runtime_dir/cache/torch"
+export TORCH_EXTENSIONS_DIR="$runtime_dir/cache/torch-extensions"
+export NUMBA_CACHE_DIR="$runtime_dir/cache/numba"
+export MPLCONFIGDIR="$runtime_dir/cache/matplotlib"
+export TRITON_CACHE_DIR="$runtime_dir/cache/triton"
+export CUDA_CACHE_PATH="$runtime_dir/cache/cuda"
+export PYTHONNOUSERSITE=1
+export PYTHONDONTWRITEBYTECODE=1
+export PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True
+export DATAFLOW_OPERATOR_READ_TIMEOUT="${DATAFLOW_OPERATOR_READ_TIMEOUT:-300}"
+export STARTER_CONFIG="${STARTER_CONFIG:-$project_dir/starter.yaml}"
+export LOOPAI_WORKSPACE="$project_dir"
+export PATH="$runtime_dir/venv/bin:$PATH"
+mkdir -p "$TMPDIR" "$PIP_CACHE_DIR" "$HF_HOME" "$TORCH_HOME" "$TRITON_CACHE_DIR" "$CUDA_CACHE_PATH"
+exec "$runtime_dir/venv/bin/python" "$@"

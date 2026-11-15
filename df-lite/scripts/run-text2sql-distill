@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+spatialite_dir="$project_dir/.runtime/extras/spatialite"
+if [[ -d "$spatialite_dir/usr/lib/x86_64-linux-gnu" ]]; then
+  export LD_LIBRARY_PATH="$spatialite_dir/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export PROJ_LIB="$spatialite_dir/usr/share/proj"
+fi
+module="loopai.skills.ObtainerCLI.text2sql_distill.pipeline"
+if [[ "${1:-}" == "acquire" ]]; then
+  shift
+  module="loopai.skills.ObtainerCLI.text2sql_distill.acquire"
+elif [[ "${1:-}" == "run-chunks" ]]; then
+  shift
+  module="loopai.skills.ObtainerCLI.text2sql_distill.chunked"
+fi
+exec "$project_dir/scripts/runtime-python" -m "$module" "$@"

@@ -1,0 +1,20 @@
+{
+  "candidate_limit": 3000,
+  "seed": 42,
+  "min_answer_tokens": 4096,
+  "source_weights": {"bird": 70, "sqale": 28, "spatial": 2},
+  "sql_timeout": 10,
+  "max_result_rows": 50000,
+  "spatialite_extension": ".runtime/extras/spatialite/usr/lib/x86_64-linux-gnu/mod_spatialite.so",
+  "sources": {
+    "bird": {
+      "questions": "outputs/text2sql_three_sources/sources/bird_filtered.jsonl",
+      "databases": "/path/to/bird/train_databases"
+    },
+    "sqale": {
+      "questions": "outputs/text2sql_three_sources/sources/sqale_queries.parquet",
+      "databases": "outputs/text2sql_three_sources/sources/sqale_databases"
+    },
+    "spatial": {"root": "outputs/text2sql_three_sources/sources/spatial"}
+  }
+}

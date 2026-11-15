@@ -1,0 +1,15 @@
+recipe:
+  name: round1-sft
+  stage: sft
+  total_samples: 1000
+  sampling:
+    strategy: weighted_sample
+  seed: 42
+  buckets:
+    - name: processed
+      weight: 1.0
+      # Add the real dataset_id from the ingest result to scope a specific round.
+      filter: "quality_level='L4'"
+  export:
+    format: jsonl
+    shuffle: true
